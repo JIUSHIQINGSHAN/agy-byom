@@ -74,6 +74,7 @@ func New(store *config.Store, tel *telemetry.Store) *Server {
 		// ResponseHeaderTimeout guards stalled upstreams before first byte.
 		Timeout: 0,
 		Transport: &http.Transport{
+			Proxy:                 http.ProxyFromEnvironment,
 			ForceAttemptHTTP2:     true,
 			MaxIdleConns:          32,
 			MaxIdleConnsPerHost:   16,
