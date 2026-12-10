@@ -3846,6 +3846,13 @@ function renderModelRow(p, m, mi) {
     '<details class="disclosure model-adv-details" data-mi="' + mi + '" data-mkey="' + esc(key) + '"' + (advOpen ? ' open' : '') + '>' +
       '<summary>' + esc(t('model.params_summary')) + '</summary>' +
       '<div class="model-adv" data-mi="' + mi + '" data-mkey="' + esc(key) + '">' +
+        '<div class="field" style="margin-bottom:8px;">' +
+          '<label>' + esc(t('model.preset_label')) + '</label>' +
+          '<select class="m-preset">' +
+            '<option value="">' + esc(t('model.preset_placeholder')) + '</option>' +
+            MODEL_PARAM_PRESETS.map((pr) => '<option value="' + esc(pr.id) + '">' + esc(pr.label()) + '</option>').join('') +
+          '</select>' +
+        '</div>' +
         '<div class="grid-2">' +
           '<div class="field"><label>' + esc(t('model.upstream_id')) + '</label><input type="text" class="m-id" value="' + esc(m.id) + '" /></div>' +
           '<div class="field"><label>' + esc(t('model.alias')) + '</label><input type="text" class="m-alias" value="' + esc(m.alias || '') + '" /></div>' +
@@ -3907,6 +3914,14 @@ function uniqueAlias(base, excludeProviderId = '', extraUsed = null) {
   if (extraUsed) extraUsed.add(out);
   return out;
 }
+
+const MODEL_PARAM_PRESETS = [
+  { id: 'gpt', label: () => t('model.preset_gpt'), ctx: 200000, max: 32768, mode: 'enabled', effort: 'medium', budget: 0, efforts: 'low, medium, high', img: true, vid: false, tools: true, preserve: false, orch: true, exec: true },
+  { id: 'claude', label: () => t('model.preset_claude'), ctx: 200000, max: 64000, mode: 'anthropic-adaptive', effort: 'high', budget: 0, efforts: 'low, medium, high, max', img: true, vid: false, tools: true, preserve: false, orch: true, exec: true },
+  { id: 'deepseek', label: () => t('model.preset_deepseek'), ctx: 128000, max: 16384, mode: 'enabled', effort: 'medium', budget: 0, efforts: 'low, medium, high', img: false, vid: false, tools: true, preserve: true, orch: true, exec: true },
+  { id: 'flash', label: () => t('model.preset_flash'), ctx: 128000, max: 16384, mode: 'off', effort: 'minimal', budget: 0, efforts: '', img: true, vid: false, tools: true, preserve: false, orch: false, exec: true },
+  { id: 'general', label: () => t('model.preset_general'), ctx: 128000, max: 16384, mode: 'off', effort: 'medium', budget: 0, efforts: '', img: false, vid: false, tools: true, preserve: false, orch: false, exec: true },
+];
 
 const MODEL_PRICE_FIELDS = [
   ['.m-price-in', 'inputPerM', false],
@@ -4076,7 +4091,32 @@ function bindProviderEvents() {
       }
       const advBox = item.querySelector('.model-adv');
       if (advBox) {
+        const presetSel = advBox.querySelector('.m-preset');
+        if (presetSel) {
+          presetSel.addEventListener('change', () => {
+            const preset = MODEL_PARAM_PRESETS.find((pr) => pr.id === presetSel.value);
+            if (!preset) return;
+            advBox.querySelector('.m-ctx').value = preset.ctx;
+            advBox.querySelector('.m-max').value = preset.max;
+            advBox.querySelector('.m-think-mode').value = preset.mode;
+            advBox.querySelector('.m-effort').value = preset.effort;
+            advBox.querySelector('.m-budget').value = preset.budget;
+            advBox.querySelector('.m-efforts').value = preset.efforts;
+            advBox.querySelector('.m-in-text').checked = true;
+            advBox.querySelector('.m-in-img').checked = preset.img;
+            advBox.querySelector('.m-in-vid').checked = preset.vid;
+            advBox.querySelector('.m-tools').checked = preset.tools;
+            const prChk = advBox.querySelector('.m-preserve-reasoning');
+            if (prChk) prChk.checked = preset.preserve;
+            advBox.querySelector('.m-role-orch').checked = preset.orch;
+            advBox.querySelector('.m-role-exec').checked = preset.exec;
+            syncModelAdv(advBox);
+            presetSel.value = '';
+            toast(t('model.preset_applied', { name: preset.label() }), 'ok');
+          });
+        }
         advBox.querySelectorAll('input, select, textarea').forEach((el) => {
+          if (el.classList.contains('m-preset')) return;
           el.addEventListener('change', () => syncModelAdv(advBox));
           el.addEventListener('input', () => syncModelAdv(advBox));
         });
