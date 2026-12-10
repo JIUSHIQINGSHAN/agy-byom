@@ -3866,10 +3866,23 @@ function renderModelRow(p, m, mi) {
               '<option value="off" ' + (mode === 'off' ? 'selected' : '') + '>off</option>' +
             '</select>' +
           '</div>' +
-          '<div class="field"><label>' + esc(t('model.default_effort')) + '</label><input type="text" class="m-effort" value="' + esc(m.thinking?.defaultLevel || 'high') + '" /></div>' +
+          '<div class="field"><label>' + esc(t('model.default_effort')) + '</label>' +
+            '<select class="m-effort">' +
+              (() => {
+                const cur = String(m.thinking?.defaultLevel || 'high').trim();
+                const opts = COMMON_EFFORTS.includes(cur) || !cur ? COMMON_EFFORTS : [...COMMON_EFFORTS, cur];
+                return opts.map((ef) => '<option value="' + esc(ef) + '"' + (cur === ef ? ' selected' : '') + '>' + esc(ef) + '</option>').join('');
+              })() +
+            '</select>' +
+          '</div>' +
           '<div class="field"><label>' + esc(t('model.budget_tokens')) + '</label><input type="number" class="m-budget" value="' + (Number(m.thinking?.budgetTokens) || 0) + '" /></div>' +
         '</div>' +
-        '<div class="field" style="margin-top:8px;"><label>' + esc(t('model.supported_efforts')) + '</label><input type="text" class="m-efforts" value="' + esc((m.thinking?.efforts || []).join(', ')) + '" /></div>' +
+        '<div class="field" style="margin-top:8px;"><label>' + esc(t('model.supported_efforts')) + '</label>' +
+          '<input type="hidden" class="m-efforts" value="' + esc((m.thinking?.efforts || []).join(', ')) + '" />' +
+          '<div class="pills m-efforts-pills" style="margin-top:4px;">' +
+            COMMON_EFFORTS.map((ef) => '<label class="pill-chk"><input type="checkbox" class="m-effort-chk" value="' + esc(ef) + '"' + ((m.thinking?.efforts || []).map((x) => String(x).toLowerCase()).includes(ef) ? ' checked' : '') + ' /> ' + esc(ef) + '</label>').join('') +
+          '</div>' +
+        '</div>' +
         '<div class="field" style="margin-top:8px;"><label>' + esc(t('model.system_prompt')) + '</label><textarea class="m-system-prompt" rows="3">' + esc(m.systemPrompt || '') + '</textarea></div>' +
         '<div class="grid-2">' +
           '<div class="field"><label>' + esc(t('model.compaction_effort')) + '</label><select class="m-compaction-effort">' +
@@ -3914,6 +3927,8 @@ function uniqueAlias(base, excludeProviderId = '', extraUsed = null) {
   if (extraUsed) extraUsed.add(out);
   return out;
 }
+
+const COMMON_EFFORTS = ['off', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
 
 const MODEL_PARAM_PRESETS = [
   { id: 'gpt', label: () => t('model.preset_gpt'), ctx: 200000, max: 32768, mode: 'enabled', effort: 'medium', budget: 0, efforts: 'low, medium, high', img: true, vid: false, tools: true, preserve: false, orch: true, exec: true },
@@ -4102,6 +4117,8 @@ function bindProviderEvents() {
             advBox.querySelector('.m-effort').value = preset.effort;
             advBox.querySelector('.m-budget').value = preset.budget;
             advBox.querySelector('.m-efforts').value = preset.efforts;
+            const presetEffortSet = new Set(preset.efforts.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+            advBox.querySelectorAll('.m-effort-chk').forEach((chk) => { chk.checked = presetEffortSet.has(chk.value); });
             advBox.querySelector('.m-in-text').checked = true;
             advBox.querySelector('.m-in-img').checked = preset.img;
             advBox.querySelector('.m-in-vid').checked = preset.vid;
@@ -4115,8 +4132,15 @@ function bindProviderEvents() {
             toast(t('model.preset_applied', { name: preset.label() }), 'ok');
           });
         }
+        advBox.querySelectorAll('.m-effort-chk').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const selected = Array.from(advBox.querySelectorAll('.m-effort-chk:checked')).map((c) => c.value);
+            advBox.querySelector('.m-efforts').value = selected.join(', ');
+            syncModelAdv(advBox);
+          });
+        });
         advBox.querySelectorAll('input, select, textarea').forEach((el) => {
-          if (el.classList.contains('m-preset')) return;
+          if (el.classList.contains('m-preset') || el.classList.contains('m-effort-chk')) return;
           el.addEventListener('change', () => syncModelAdv(advBox));
           el.addEventListener('input', () => syncModelAdv(advBox));
         });
