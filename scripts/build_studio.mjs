@@ -11,6 +11,7 @@ const SRC_DIR = path.join(STUDIO_DIR, 'src');
 
 const EN_PATH = path.join(SRC_DIR, 'en.json');
 const VI_PATH = path.join(SRC_DIR, 'vi.json');
+const ZH_PATH = path.join(SRC_DIR, 'zh.json');
 const TMPL_PATH = path.join(SRC_DIR, 'ui.tmpl.html');
 const OUT_PATH = path.join(STUDIO_DIR, 'ui.html');
 
@@ -57,29 +58,31 @@ function extractPlaceholders(str) {
   return [...vars].sort();
 }
 
-function validateLocales(en, vi) {
+function validateLocales(en, locales) {
   const errors = [];
   const enKeys = new Set(Object.keys(en));
-  const viKeys = new Set(Object.keys(vi));
 
-  for (const k of enKeys) {
-    if (!viKeys.has(k)) {
-      errors.push(`Key "${k}" exists in en.json but is missing from vi.json`);
+  for (const [name, dict] of Object.entries(locales)) {
+    const langKeys = new Set(Object.keys(dict));
+    for (const k of enKeys) {
+      if (!langKeys.has(k)) {
+        errors.push(`Key "${k}" exists in en.json but is missing from ${name}.json`);
+      }
     }
-  }
-  for (const k of viKeys) {
-    if (!enKeys.has(k)) {
-      errors.push(`Key "${k}" exists in vi.json but is missing from en.json`);
+    for (const k of langKeys) {
+      if (!enKeys.has(k)) {
+        errors.push(`Key "${k}" exists in ${name}.json but is missing from en.json`);
+      }
     }
-  }
-  for (const k of enKeys) {
-    if (!viKeys.has(k)) continue;
-    const enVars = extractPlaceholders(en[k]);
-    const viVars = extractPlaceholders(vi[k]);
-    if (JSON.stringify(enVars) !== JSON.stringify(viVars)) {
-      errors.push(
-        `Placeholder mismatch for "${k}": en=[${enVars.join(', ')}] vs vi=[${viVars.join(', ')}]`,
-      );
+    for (const k of enKeys) {
+      if (!langKeys.has(k)) continue;
+      const enVars = extractPlaceholders(en[k]);
+      const langVars = extractPlaceholders(dict[k]);
+      if (JSON.stringify(enVars) !== JSON.stringify(langVars)) {
+        errors.push(
+          `Placeholder mismatch for "${k}": en=[${enVars.join(', ')}] vs ${name}=[${langVars.join(', ')}]`,
+        );
+      }
     }
   }
   return errors;
@@ -116,7 +119,7 @@ function extractTemplateKeys(tmpl) {
   return new Set([...htmlRefs, ...jsRefs]);
 }
 
-function compileStudio(tmpl, en, vi) {
+function compileStudio(tmpl, locales) {
   const markerMatches = tmpl.split(I18N_MARKER);
   if (markerMatches.length !== 2) {
     throw new Error(`Expected exactly 1 "${I18N_MARKER}" marker in ui.tmpl.html, found ${markerMatches.length - 1}`);
@@ -124,7 +127,7 @@ function compileStudio(tmpl, en, vi) {
   if (!tmpl.startsWith('<!DOCTYPE html>\n')) {
     throw new Error('ui.tmpl.html must start with "<!DOCTYPE html>\\n"');
   }
-  const payload = JSON.stringify({ en, vi }, null, 2).replace(/</g, '\\u003c');
+  const payload = JSON.stringify(locales, null, 2).replace(/</g, '\\u003c');
   const injected = `const I18N = ${payload};`;
   let out = tmpl.replace(I18N_MARKER, () => injected);
   out = `<!DOCTYPE html>\n${HEADER_COMMENT}\n${out.slice('<!DOCTYPE html>\n'.length)}`;
@@ -135,9 +138,10 @@ function run() {
   const checkOnly = process.argv.includes('--check');
   const en = loadLocale(EN_PATH, 'en.json');
   const vi = loadLocale(VI_PATH, 'vi.json');
+  const zh = loadLocale(ZH_PATH, 'zh.json');
   const tmpl = fs.readFileSync(TMPL_PATH, 'utf8');
 
-  const errors = validateLocales(en, vi);
+  const errors = validateLocales(en, { vi, zh });
   const referenced = extractTemplateKeys(tmpl);
   const defined = new Set(Object.keys(en));
 
@@ -155,7 +159,7 @@ function run() {
     }
   }
 
-  const compiled = compileStudio(tmpl, en, vi);
+  const compiled = compileStudio(tmpl, { en, vi, zh });
 
   if (checkOnly) {
     let existing = '';
@@ -172,7 +176,7 @@ function run() {
       for (const e of errors) console.error('  - ' + e);
       process.exit(1);
     }
-    console.log(`Studio i18n check passed (${defined.size} keys verified across en/vi/template/ui.html).`);
+    console.log(`Studio i18n check passed (${defined.size} keys verified across en/vi/zh/template/ui.html).`);
     return;
   }
 
