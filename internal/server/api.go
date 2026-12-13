@@ -137,6 +137,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, _ *http.Request) {
 		"chatgptPool":     chatgptPool,
 		"summary":         s.telemetry.Summary(60),
 		"update":          s.updateInfo(),
+		"nodeWrapper":     antigravity.InspectNodeWrapper(antigravity.NodeWrapperPath()),
 	})
 }
 
@@ -1973,4 +1974,34 @@ func (s *Server) handleResetMetrics(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) handleResetBreaker(w http.ResponseWriter, _ *http.Request) {
 	s.guard.ResetAll()
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+// handleNodeWrapperRepair rewrites the Antigravity sidecar node wrapper so
+// cmd.exe can run it on any code page, and marks it read-only so the IDE
+// keeps the repaired copy. It is a no-op on platforms without the wrapper.
+func (s *Server) handleNodeWrapperRepair(w http.ResponseWriter, _ *http.Request) {
+	path := antigravity.NodeWrapperPath()
+	if path == "" {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":        true,
+			"supported": false,
+			"message":   "the sidecar node wrapper only exists on Windows",
+		})
+		return
+	}
+	status, err := antigravity.RepairNodeWrapper(path)
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":          false,
+			"supported":   true,
+			"error":       err.Error(),
+			"nodeWrapper": status,
+		})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":          true,
+		"supported":   true,
+		"nodeWrapper": status,
+	})
 }

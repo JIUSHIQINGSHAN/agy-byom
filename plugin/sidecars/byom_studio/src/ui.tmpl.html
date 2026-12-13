@@ -1870,6 +1870,18 @@
           </div>
         </details>
       </div>
+
+      <div class="card" id="sidecar-card">
+        <div class="ch">
+          <span class="ch-title"><span data-i18n="sidecar.card_title">Antigravity sidecar</span> <span class="badge b-gray" id="sidecar-status-badge">—</span></span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-sm" id="btn-repair-sidecar" data-i18n="sidecar.repair_btn">Repair wrapper</button>
+          </div>
+        </div>
+        <div class="mut" id="sidecar-status-line">—</div>
+        <div class="mut mono hidden" id="sidecar-path-line" style="margin-top:4px;"></div>
+        <ul class="mut hidden" id="sidecar-issues" style="margin-top:6px;"></ul>
+      </div>
     </section>
   </main>
 </div>
@@ -2027,6 +2039,7 @@ function setLang(lang) {
   renderActivity();
   renderSubagentStats();
   renderIntegration();
+  renderSidecarStatus();
 }
 
 const $ = (s) => document.querySelector(s);
@@ -2732,6 +2745,7 @@ function renderAll(isBackgroundPoll = false) {
   renderActivity();
   renderSubagentStats();
   renderIntegration();
+  renderSidecarStatus();
   if (!(isBackgroundPoll && isConfirmOpen())) renderChatGPTAccounts();
 
   if (!state.dirty && state.config) {
@@ -2762,6 +2776,85 @@ function renderAll(isBackgroundPoll = false) {
       state.lastFormSig = formSig;
       renderRoutingForm();
     }
+  }
+}
+
+/* ---------- Antigravity Sidecar Wrapper ---------- */
+
+// sidecarInfo returns the node-wrapper status the gateway reports in the
+// overview payload, or null when the gateway did not send one.
+function sidecarInfo() {
+  const info = state.overview && state.overview.nodeWrapper;
+  return info && typeof info === 'object' ? info : null;
+}
+
+function renderSidecarStatus() {
+  if (typeof document === 'undefined') return;
+  const info = sidecarInfo();
+  const badge = $('#sidecar-status-badge');
+  const line = $('#sidecar-status-line');
+  const pathLine = $('#sidecar-path-line');
+  const issuesEl = $('#sidecar-issues');
+  const btn = $('#btn-repair-sidecar');
+
+  if (!info) {
+    if (badge) { badge.textContent = '—'; badge.className = 'badge b-gray'; }
+    if (line) line.textContent = t('sidecar.status_unknown');
+    if (pathLine) { pathLine.textContent = ''; pathLine.classList?.toggle('hidden', true); }
+    if (issuesEl) { issuesEl.innerHTML = ''; issuesEl.classList?.toggle('hidden', true); }
+    if (btn) { btn.disabled = true; btn.classList?.toggle('hidden', true); }
+    return;
+  }
+
+  const supported = info.supported === true;
+  const compliant = info.compliant === true;
+  if (badge) {
+    badge.textContent = !supported
+      ? t('sidecar.badge_na')
+      : (compliant ? t('sidecar.badge_ok') : t('sidecar.badge_issue'));
+    badge.className = 'badge ' + (!supported ? 'b-gray' : (compliant ? 'b-ok' : 'b-warn'));
+  }
+  if (line) {
+    line.textContent = !supported
+      ? t('sidecar.status_not_applicable')
+      : (!info.exists ? t('sidecar.status_missing') : (compliant ? t('sidecar.status_ok') : t('sidecar.status_broken')));
+  }
+  if (pathLine) {
+    const p = info.path ? String(info.path) : '';
+    pathLine.textContent = p;
+    pathLine.classList?.toggle('hidden', !p);
+  }
+  if (issuesEl) {
+    const issues = Array.isArray(info.issues) ? info.issues : [];
+    issuesEl.innerHTML = '';
+    issues.forEach((issue) => {
+      const li = document.createElement('li');
+      li.textContent = String(issue);
+      issuesEl.appendChild(li);
+    });
+    issuesEl.classList?.toggle('hidden', issues.length === 0);
+  }
+  if (btn) {
+    btn.disabled = !supported;
+    btn.classList?.toggle('hidden', !supported);
+  }
+}
+
+async function repairSidecarWrapper() {
+  const btn = $('#btn-repair-sidecar');
+  if (btn) { btn.disabled = true; btn.textContent = t('sidecar.repairing'); }
+  try {
+    const res = await api('/api/node-wrapper/repair', 'POST', {});
+    if (res && res.nodeWrapper && state.overview) {
+      state.overview.nodeWrapper = res.nodeWrapper;
+    }
+    renderSidecarStatus();
+    const failed = !res || res.ok === false;
+    toast(failed ? (res?.error || t('sidecar.repair_failed')) : t('sidecar.repair_ok'), failed ? 'err' : 'ok');
+  } catch (err) {
+    toast(err.message || t('sidecar.repair_failed'), 'err');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = t('sidecar.repair_btn'); }
   }
 }
 
@@ -5403,6 +5496,7 @@ function init() {
 
   $('#btn-update-check').onclick = checkForUpdates;
   $('#btn-check-update').onclick = checkForUpdates;
+  $('#btn-repair-sidecar').onclick = repairSidecarWrapper;
   $('#btn-apply-update').onclick = applyUpdate;
   $('#update-force')?.addEventListener('change', (e) => e.stopPropagation());
   $('#update-force')?.addEventListener('input', (e) => e.stopPropagation());

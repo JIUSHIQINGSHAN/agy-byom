@@ -277,6 +277,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("/api/v1/events", s.protectAdminAPI(requireMethod(http.MethodGet, s.handleLiveEvents)))
 	s.mux.HandleFunc("/api/v1/metrics/reset", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleResetMetrics)))
 	s.mux.HandleFunc("/api/v1/breaker/reset", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleResetBreaker)))
+	s.mux.HandleFunc("/api/v1/node-wrapper/repair", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleNodeWrapperRepair)))
 
 	// Gemini wire proxy endpoints
 	s.mux.HandleFunc("/studio", s.protectAdminAPI(s.handleStudioUI))
