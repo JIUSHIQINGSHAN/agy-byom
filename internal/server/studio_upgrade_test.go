@@ -100,7 +100,7 @@ func TestStudioModelEditorStoresCompactionPromptAndPricing(t *testing.T) {
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const html = fs.readFileSync(process.argv[1], 'utf8');
 const source = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\binit\(\);\s*$/, '');
-const node = (value = '') => ({ value, checked: false, listeners: {}, addEventListener(k, fn) { this.listeners[k] = fn; } });
+const node = (value = '') => ({ value, checked: false, classList: { contains: () => false }, listeners: {}, addEventListener(k, fn) { this.listeners[k] = fn; } });
 const controls = {};
 for (const [key, value] of Object.entries({'.m-id':'model', '.m-alias':'model', '.m-name':'Model', '.m-ctx':'64000', '.m-max':'8000', '.m-think-mode':'off', '.m-effort':'high', '.m-budget':'0', '.m-efforts':'low, high', '.m-system-prompt':'Be precise.\nNo fluff.', '.m-compaction-effort':'low', '.m-price-in':'1.2', '.m-price-out':'3.4', '.m-price-cache':'0.25', '.m-price-cache-create':'0.5'})) controls[key] = node(value);
 for (const key of ['.m-in-text', '.m-in-img', '.m-in-vid', '.m-tools', '.m-preserve-reasoning', '.m-role-orch', '.m-role-exec']) controls[key] = node();
