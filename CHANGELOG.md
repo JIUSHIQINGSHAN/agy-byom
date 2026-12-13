@@ -9,8 +9,13 @@ All notable changes to **agy-byom** are documented here. Format follows
 ### Added
 - **BYOM Studio sidecar status card**: The Studio panel now reports the state of the Antigravity sidecar node wrapper (valid / broken / not created yet) in a card next to the version card, with a one-click repair that rewrites the wrapper as ASCII + CRLF and marks it read-only. The gateway reports the state in `/api/v1/overview` and exposes `POST /api/v1/node-wrapper/repair`; the sidecar proxies it as `/api/node-wrapper/repair`.
 
+- **Simplified Chinese (zh) Studio localization**: Added `plugin/sidecars/byom_studio/src/zh.json` and an `EN` / `VI` / `中文` header switcher (English remains the default); `scripts/build_studio.mjs` now validates key and placeholder parity across all three locales.
+- **One-click model parameter presets in BYOM Studio**.
+- **Thinking-effort dropdown with pills**: BYOM Studio model configuration now uses a dropdown with pills for thinking-effort inputs.
+
 ### Fixed
 - **Windows sidecar node wrapper self-heal** ([docs/TROUBLESHOOTING_WINDOWS.md](docs/TROUBLESHOOTING_WINDOWS.md)): Antigravity's IDE launches sidecars through `%APPDATA%\Antigravity\bin\agy-node.cmd`, which it writes with LF line endings and the literal installation path. `cmd.exe` mis-parses that combination — a non-ASCII account name plus LF endings makes it execute `set ELECTRON_RUN_AS_NODE=1` as a command — so the BYOM Studio sidecar never starts and the routing UI never appears. Added `agy-byom repair-node-wrapper` (`--json`, `--unlock`), an automatic repair on `install` / `install-plugin`, a `nodeWrapper` section in `agy-byom doctor`, and ASCII/CRLF-safe batch writing for the Windows launcher `launch-antigravity.cmd`.
+- **Upstream HTTP transport now honors `HTTP_PROXY` / `HTTPS_PROXY`** (`internal/server/server.go`).
 
 ## [1.5.2] - 2026-12-09
 
