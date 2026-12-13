@@ -1892,6 +1892,18 @@
           </div>
         </details>
       </div>
+
+      <div class="card" id="sidecar-card">
+        <div class="ch">
+          <span class="ch-title"><span data-i18n="sidecar.card_title">Antigravity sidecar</span> <span class="badge b-gray" id="sidecar-status-badge">—</span></span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-sm" id="btn-repair-sidecar" data-i18n="sidecar.repair_btn">Repair wrapper</button>
+          </div>
+        </div>
+        <div class="mut" id="sidecar-status-line">—</div>
+        <div class="mut mono hidden" id="sidecar-path-line" style="margin-top:4px;"></div>
+        <ul class="mut hidden" id="sidecar-issues" style="margin-top:6px;"></ul>
+      </div>
     </section>
   </main>
 </div>
@@ -2130,6 +2142,14 @@ const I18N = {
     "model.picker_add_all": "Add all",
     "model.picker_empty": "No matching models.",
     "model.picker_filter": "Filter discovered models…",
+    "model.preset_applied": "Applied preset “{name}”. Click Save & Apply.",
+    "model.preset_claude": "Claude Sonnet / Opus (Thinking + Vision, 200K)",
+    "model.preset_deepseek": "DeepSeek / GLM Reasoning + Tools (128K)",
+    "model.preset_flash": "Fast / Lightweight (Flash, 128K)",
+    "model.preset_general": "General Chat (Text + Tools, 128K)",
+    "model.preset_gpt": "GPT / Codex (Reasoning + Vision, 200K)",
+    "model.preset_label": "Apply parameter preset",
+    "model.preset_placeholder": "Choose a preset to auto-fill…",
     "model.price_cache_read": "Cache-read price / 1M tokens (USD)",
     "model.price_cache_write": "Cache-write price / 1M tokens (USD)",
     "model.price_in": "Input price / 1M tokens (USD)",
@@ -2351,6 +2371,19 @@ const I18N = {
     "routing.subagent_warn_missing": "Selected model is missing from configured providers; requests will fall back without this model override.",
     "routing.subagent_warn_not_reasoning": "This model is not declared as a reasoning model; effort overrides may have no effect.",
     "routing.subagent_warn_unsupported_effort": "Unsupported saved effort; choose a supported value before saving.",
+    "sidecar.badge_issue": "Issue",
+    "sidecar.badge_na": "N/A",
+    "sidecar.badge_ok": "OK",
+    "sidecar.card_title": "Antigravity sidecar",
+    "sidecar.repair_btn": "Repair wrapper",
+    "sidecar.repair_failed": "Repair failed.",
+    "sidecar.repair_ok": "The sidecar wrapper was repaired.",
+    "sidecar.repairing": "Repairing…",
+    "sidecar.status_broken": "The sidecar wrapper is unusable; the sidecar may fail to start.",
+    "sidecar.status_missing": "No sidecar wrapper yet (the IDE creates it on first start).",
+    "sidecar.status_not_applicable": "The sidecar wrapper only exists on Windows.",
+    "sidecar.status_ok": "The sidecar wrapper is valid; cmd.exe can run it.",
+    "sidecar.status_unknown": "Sidecar status not loaded yet.",
     "status.apply_failed": "Apply failed: {error}",
     "status.connecting": "Connecting",
     "status.connecting_title": "Connecting to gateway ({ep})…",
@@ -2756,6 +2789,14 @@ const I18N = {
     "model.picker_add_all": "Thêm tất cả",
     "model.picker_empty": "Không có model nào khớp.",
     "model.picker_filter": "Lọc các model tìm thấy…",
+    "model.preset_applied": "Đã áp dụng mẫu “{name}”. Nhấn Lưu & Áp dụng.",
+    "model.preset_claude": "Claude Sonnet / Opus (Suy luận + Ảnh, 200K)",
+    "model.preset_deepseek": "DeepSeek / GLM Suy luận + Công cụ (128K)",
+    "model.preset_flash": "Nhanh / Nhẹ (Flash, 128K)",
+    "model.preset_general": "Chat thông thường (Văn bản + Công cụ, 128K)",
+    "model.preset_gpt": "GPT / Codex (Suy luận + Ảnh, 200K)",
+    "model.preset_label": "Áp dụng mẫu tham số",
+    "model.preset_placeholder": "Chọn mẫu để tự điền…",
     "model.price_cache_read": "Giá đọc cache / 1M token (USD)",
     "model.price_cache_write": "Giá ghi cache / 1M token (USD)",
     "model.price_in": "Giá input / 1M token (USD)",
@@ -2977,6 +3018,19 @@ const I18N = {
     "routing.subagent_warn_missing": "Model đã chọn không còn trong danh sách provider đã cấu hình; request sẽ chạy fallback mà không dùng ghi đè này.",
     "routing.subagent_warn_not_reasoning": "Model này không được khai báo là model reasoning; ghi đè effort có thể không có tác dụng.",
     "routing.subagent_warn_unsupported_effort": "Effort đã lưu không được hỗ trợ; hãy chọn giá trị hợp lệ trước khi lưu.",
+    "sidecar.badge_issue": "Vấn đề",
+    "sidecar.badge_na": "Không áp dụng",
+    "sidecar.badge_ok": "OK",
+    "sidecar.card_title": "Sidecar Antigravity",
+    "sidecar.repair_btn": "Sửa wrapper",
+    "sidecar.repair_failed": "Sửa thất bại.",
+    "sidecar.repair_ok": "Đã sửa wrapper sidecar.",
+    "sidecar.repairing": "Đang sửa…",
+    "sidecar.status_broken": "Wrapper sidecar không dùng được; sidecar có thể không khởi động được.",
+    "sidecar.status_missing": "Chưa có wrapper sidecar (IDE tạo khi khởi động lần đầu).",
+    "sidecar.status_not_applicable": "Wrapper sidecar chỉ tồn tại trên Windows.",
+    "sidecar.status_ok": "Wrapper sidecar hợp lệ; cmd.exe có thể chạy nó.",
+    "sidecar.status_unknown": "Chưa tải trạng thái sidecar.",
     "status.apply_failed": "Áp dụng thất bại: {error}",
     "status.connecting": "Đang kết nối",
     "status.connecting_title": "Đang kết nối tới gateway ({ep})…",
@@ -3382,6 +3436,14 @@ const I18N = {
     "model.picker_add_all": "全部添加",
     "model.picker_empty": "没有匹配的模型。",
     "model.picker_filter": "筛选已发现的模型…",
+    "model.preset_applied": "已套用预设“{name}”。请点击“保存并应用”。",
+    "model.preset_claude": "Claude Sonnet / Opus（思考 + 看图，200K）",
+    "model.preset_deepseek": "DeepSeek / GLM 推理 + 工具（128K）",
+    "model.preset_flash": "轻量快速模型（Flash，128K）",
+    "model.preset_general": "通用纯文本对话（文本 + 工具，128K）",
+    "model.preset_gpt": "GPT / Codex（推理 + 看图，200K）",
+    "model.preset_label": "套用参数预设",
+    "model.preset_placeholder": "选择一套预设自动填满参数…",
     "model.price_cache_read": "缓存读取价格 / 1M token（USD）",
     "model.price_cache_write": "缓存写入价格 / 1M token（USD）",
     "model.price_in": "输入价格 / 1M token（USD）",
@@ -3603,6 +3665,19 @@ const I18N = {
     "routing.subagent_warn_missing": "所选模型不在已配置的服务商中；请求将回退，不使用此模型覆盖。",
     "routing.subagent_warn_not_reasoning": "此模型未声明为推理模型；推理强度覆盖可能无效。",
     "routing.subagent_warn_unsupported_effort": "保存的推理强度不受支持；保存前请选择受支持的值。",
+    "sidecar.badge_issue": "异常",
+    "sidecar.badge_na": "不适用",
+    "sidecar.badge_ok": "正常",
+    "sidecar.card_title": "Antigravity 侧车",
+    "sidecar.repair_btn": "修复启动脚本",
+    "sidecar.repair_failed": "修复失败。",
+    "sidecar.repair_ok": "侧车启动脚本已修复。",
+    "sidecar.repairing": "修复中…",
+    "sidecar.status_broken": "侧车启动脚本不可用，侧车可能无法启动。",
+    "sidecar.status_missing": "尚未生成侧车启动脚本（IDE 首次启动时会创建）。",
+    "sidecar.status_not_applicable": "侧车启动脚本只存在于 Windows。",
+    "sidecar.status_ok": "侧车启动脚本有效，cmd.exe 可以正常解析。",
+    "sidecar.status_unknown": "尚未获取侧车状态。",
     "status.apply_failed": "应用失败：{error}",
     "status.connecting": "连接中",
     "status.connecting_title": "正在连接网关（{ep}）…",
@@ -3925,6 +4000,7 @@ function setLang(lang) {
   renderActivity();
   renderSubagentStats();
   renderIntegration();
+  renderSidecarStatus();
 }
 
 const $ = (s) => document.querySelector(s);
@@ -4630,6 +4706,7 @@ function renderAll(isBackgroundPoll = false) {
   renderActivity();
   renderSubagentStats();
   renderIntegration();
+  renderSidecarStatus();
   if (!(isBackgroundPoll && isConfirmOpen())) renderChatGPTAccounts();
 
   if (!state.dirty && state.config) {
@@ -4660,6 +4737,85 @@ function renderAll(isBackgroundPoll = false) {
       state.lastFormSig = formSig;
       renderRoutingForm();
     }
+  }
+}
+
+/* ---------- Antigravity Sidecar Wrapper ---------- */
+
+// sidecarInfo returns the node-wrapper status the gateway reports in the
+// overview payload, or null when the gateway did not send one.
+function sidecarInfo() {
+  const info = state.overview && state.overview.nodeWrapper;
+  return info && typeof info === 'object' ? info : null;
+}
+
+function renderSidecarStatus() {
+  if (typeof document === 'undefined') return;
+  const info = sidecarInfo();
+  const badge = $('#sidecar-status-badge');
+  const line = $('#sidecar-status-line');
+  const pathLine = $('#sidecar-path-line');
+  const issuesEl = $('#sidecar-issues');
+  const btn = $('#btn-repair-sidecar');
+
+  if (!info) {
+    if (badge) { badge.textContent = '—'; badge.className = 'badge b-gray'; }
+    if (line) line.textContent = t('sidecar.status_unknown');
+    if (pathLine) { pathLine.textContent = ''; pathLine.classList?.toggle('hidden', true); }
+    if (issuesEl) { issuesEl.innerHTML = ''; issuesEl.classList?.toggle('hidden', true); }
+    if (btn) { btn.disabled = true; btn.classList?.toggle('hidden', true); }
+    return;
+  }
+
+  const supported = info.supported === true;
+  const compliant = info.compliant === true;
+  if (badge) {
+    badge.textContent = !supported
+      ? t('sidecar.badge_na')
+      : (compliant ? t('sidecar.badge_ok') : t('sidecar.badge_issue'));
+    badge.className = 'badge ' + (!supported ? 'b-gray' : (compliant ? 'b-ok' : 'b-warn'));
+  }
+  if (line) {
+    line.textContent = !supported
+      ? t('sidecar.status_not_applicable')
+      : (!info.exists ? t('sidecar.status_missing') : (compliant ? t('sidecar.status_ok') : t('sidecar.status_broken')));
+  }
+  if (pathLine) {
+    const p = info.path ? String(info.path) : '';
+    pathLine.textContent = p;
+    pathLine.classList?.toggle('hidden', !p);
+  }
+  if (issuesEl) {
+    const issues = Array.isArray(info.issues) ? info.issues : [];
+    issuesEl.innerHTML = '';
+    issues.forEach((issue) => {
+      const li = document.createElement('li');
+      li.textContent = String(issue);
+      issuesEl.appendChild(li);
+    });
+    issuesEl.classList?.toggle('hidden', issues.length === 0);
+  }
+  if (btn) {
+    btn.disabled = !supported;
+    btn.classList?.toggle('hidden', !supported);
+  }
+}
+
+async function repairSidecarWrapper() {
+  const btn = $('#btn-repair-sidecar');
+  if (btn) { btn.disabled = true; btn.textContent = t('sidecar.repairing'); }
+  try {
+    const res = await api('/api/node-wrapper/repair', 'POST', {});
+    if (res && res.nodeWrapper && state.overview) {
+      state.overview.nodeWrapper = res.nodeWrapper;
+    }
+    renderSidecarStatus();
+    const failed = !res || res.ok === false;
+    toast(failed ? (res?.error || t('sidecar.repair_failed')) : t('sidecar.repair_ok'), failed ? 'err' : 'ok');
+  } catch (err) {
+    toast(err.message || t('sidecar.repair_failed'), 'err');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = t('sidecar.repair_btn'); }
   }
 }
 
@@ -5726,6 +5882,13 @@ function renderModelRow(p, m, mi) {
     '<details class="disclosure model-adv-details" data-mi="' + mi + '" data-mkey="' + esc(key) + '"' + (advOpen ? ' open' : '') + '>' +
       '<summary>' + esc(t('model.params_summary')) + '</summary>' +
       '<div class="model-adv" data-mi="' + mi + '" data-mkey="' + esc(key) + '">' +
+        '<div class="field" style="margin-bottom:8px;">' +
+          '<label>' + esc(t('model.preset_label')) + '</label>' +
+          '<select class="m-preset">' +
+            '<option value="">' + esc(t('model.preset_placeholder')) + '</option>' +
+            MODEL_PARAM_PRESETS.map((pr) => '<option value="' + esc(pr.id) + '">' + esc(pr.label()) + '</option>').join('') +
+          '</select>' +
+        '</div>' +
         '<div class="grid-2">' +
           '<div class="field"><label>' + esc(t('model.upstream_id')) + '</label><input type="text" class="m-id" value="' + esc(m.id) + '" /></div>' +
           '<div class="field"><label>' + esc(t('model.alias')) + '</label><input type="text" class="m-alias" value="' + esc(m.alias || '') + '" /></div>' +
@@ -5739,10 +5902,23 @@ function renderModelRow(p, m, mi) {
               '<option value="off" ' + (mode === 'off' ? 'selected' : '') + '>off</option>' +
             '</select>' +
           '</div>' +
-          '<div class="field"><label>' + esc(t('model.default_effort')) + '</label><input type="text" class="m-effort" value="' + esc(m.thinking?.defaultLevel || 'high') + '" /></div>' +
+          '<div class="field"><label>' + esc(t('model.default_effort')) + '</label>' +
+            '<select class="m-effort">' +
+              (() => {
+                const cur = String(m.thinking?.defaultLevel || 'high').trim();
+                const opts = COMMON_EFFORTS.includes(cur) || !cur ? COMMON_EFFORTS : [...COMMON_EFFORTS, cur];
+                return opts.map((ef) => '<option value="' + esc(ef) + '"' + (cur === ef ? ' selected' : '') + '>' + esc(ef) + '</option>').join('');
+              })() +
+            '</select>' +
+          '</div>' +
           '<div class="field"><label>' + esc(t('model.budget_tokens')) + '</label><input type="number" class="m-budget" value="' + (Number(m.thinking?.budgetTokens) || 0) + '" /></div>' +
         '</div>' +
-        '<div class="field" style="margin-top:8px;"><label>' + esc(t('model.supported_efforts')) + '</label><input type="text" class="m-efforts" value="' + esc((m.thinking?.efforts || []).join(', ')) + '" /></div>' +
+        '<div class="field" style="margin-top:8px;"><label>' + esc(t('model.supported_efforts')) + '</label>' +
+          '<input type="hidden" class="m-efforts" value="' + esc((m.thinking?.efforts || []).join(', ')) + '" />' +
+          '<div class="pills m-efforts-pills" style="margin-top:4px;">' +
+            COMMON_EFFORTS.map((ef) => '<label class="pill-chk"><input type="checkbox" class="m-effort-chk" value="' + esc(ef) + '"' + ((m.thinking?.efforts || []).map((x) => String(x).toLowerCase()).includes(ef) ? ' checked' : '') + ' /> ' + esc(ef) + '</label>').join('') +
+          '</div>' +
+        '</div>' +
         '<div class="field" style="margin-top:8px;"><label>' + esc(t('model.system_prompt')) + '</label><textarea class="m-system-prompt" rows="3">' + esc(m.systemPrompt || '') + '</textarea></div>' +
         '<div class="grid-2">' +
           '<div class="field"><label>' + esc(t('model.compaction_effort')) + '</label><select class="m-compaction-effort">' +
@@ -5787,6 +5963,16 @@ function uniqueAlias(base, excludeProviderId = '', extraUsed = null) {
   if (extraUsed) extraUsed.add(out);
   return out;
 }
+
+const COMMON_EFFORTS = ['off', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
+
+const MODEL_PARAM_PRESETS = [
+  { id: 'gpt', label: () => t('model.preset_gpt'), ctx: 200000, max: 32768, mode: 'enabled', effort: 'medium', budget: 0, efforts: 'low, medium, high', img: true, vid: false, tools: true, preserve: false, orch: true, exec: true },
+  { id: 'claude', label: () => t('model.preset_claude'), ctx: 200000, max: 64000, mode: 'anthropic-adaptive', effort: 'high', budget: 0, efforts: 'low, medium, high, max', img: true, vid: false, tools: true, preserve: false, orch: true, exec: true },
+  { id: 'deepseek', label: () => t('model.preset_deepseek'), ctx: 128000, max: 16384, mode: 'enabled', effort: 'medium', budget: 0, efforts: 'low, medium, high', img: false, vid: false, tools: true, preserve: true, orch: true, exec: true },
+  { id: 'flash', label: () => t('model.preset_flash'), ctx: 128000, max: 16384, mode: 'off', effort: 'minimal', budget: 0, efforts: '', img: true, vid: false, tools: true, preserve: false, orch: false, exec: true },
+  { id: 'general', label: () => t('model.preset_general'), ctx: 128000, max: 16384, mode: 'off', effort: 'medium', budget: 0, efforts: '', img: false, vid: false, tools: true, preserve: false, orch: false, exec: true },
+];
 
 const MODEL_PRICE_FIELDS = [
   ['.m-price-in', 'inputPerM', false],
@@ -5956,7 +6142,41 @@ function bindProviderEvents() {
       }
       const advBox = item.querySelector('.model-adv');
       if (advBox) {
+        const presetSel = advBox.querySelector('.m-preset');
+        if (presetSel) {
+          presetSel.addEventListener('change', () => {
+            const preset = MODEL_PARAM_PRESETS.find((pr) => pr.id === presetSel.value);
+            if (!preset) return;
+            advBox.querySelector('.m-ctx').value = preset.ctx;
+            advBox.querySelector('.m-max').value = preset.max;
+            advBox.querySelector('.m-think-mode').value = preset.mode;
+            advBox.querySelector('.m-effort').value = preset.effort;
+            advBox.querySelector('.m-budget').value = preset.budget;
+            advBox.querySelector('.m-efforts').value = preset.efforts;
+            const presetEffortSet = new Set(preset.efforts.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+            advBox.querySelectorAll('.m-effort-chk').forEach((chk) => { chk.checked = presetEffortSet.has(chk.value); });
+            advBox.querySelector('.m-in-text').checked = true;
+            advBox.querySelector('.m-in-img').checked = preset.img;
+            advBox.querySelector('.m-in-vid').checked = preset.vid;
+            advBox.querySelector('.m-tools').checked = preset.tools;
+            const prChk = advBox.querySelector('.m-preserve-reasoning');
+            if (prChk) prChk.checked = preset.preserve;
+            advBox.querySelector('.m-role-orch').checked = preset.orch;
+            advBox.querySelector('.m-role-exec').checked = preset.exec;
+            syncModelAdv(advBox);
+            presetSel.value = '';
+            toast(t('model.preset_applied', { name: preset.label() }), 'ok');
+          });
+        }
+        advBox.querySelectorAll('.m-effort-chk').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const selected = Array.from(advBox.querySelectorAll('.m-effort-chk:checked')).map((c) => c.value);
+            advBox.querySelector('.m-efforts').value = selected.join(', ');
+            syncModelAdv(advBox);
+          });
+        });
         advBox.querySelectorAll('input, select, textarea').forEach((el) => {
+          if (el.classList.contains('m-preset') || el.classList.contains('m-effort-chk')) return;
           el.addEventListener('change', () => syncModelAdv(advBox));
           el.addEventListener('input', () => syncModelAdv(advBox));
         });
@@ -7246,6 +7466,7 @@ function init() {
 
   $('#btn-update-check').onclick = checkForUpdates;
   $('#btn-check-update').onclick = checkForUpdates;
+  $('#btn-repair-sidecar').onclick = repairSidecarWrapper;
   $('#btn-apply-update').onclick = applyUpdate;
   $('#update-force')?.addEventListener('change', (e) => e.stopPropagation());
   $('#update-force')?.addEventListener('input', (e) => e.stopPropagation());
