@@ -88,6 +88,8 @@ func main() {
 		err = cmdUninstall(args)
 	case "install-plugin":
 		err = cmdInstallPlugin(args)
+	case "repair-node-wrapper":
+		err = cmdRepairNodeWrapper(args)
 	case "agy":
 		err = cmdLaunchAgy(args)
 	case "verify":
@@ -145,6 +147,7 @@ Usage:
   agy-byom report [--print]                                     Prepare a redacted problem report you can send (nothing is sent automatically)
   agy-byom install [--sync] [--unlock-orchestrator] [--vscode]  Install background service, refresh the Studio plugin & optionally enable Orchestrator mode / VS Code extension routing
   agy-byom install-plugin [--source ./plugin]        Install BYOM Studio plugin (Sidecar UI, MCP, Rules, Skill)
+  agy-byom repair-node-wrapper [--json] [--unlock]    Repair (or unlock) the Antigravity sidecar node wrapper (Windows)
   agy-byom uninstall [--keep-settings] [--purge]     Remove service (--purge also deletes vault, metrics & plugin)
   agy-byom mcp                                       Run read-only stdio MCP server for Antigravity
     Tools: byom_status, byom_stats, byom_routes, byom_models
@@ -548,6 +551,7 @@ func cmdDoctor(args []string) error {
 	dangling := danglingRoutingRefs(cfg)
 	plugin := installedPluginStatus()
 	st := antigravity.GetSyncStatus(cfg)
+	nodeWrapper := antigravity.InspectNodeWrapper(antigravity.NodeWrapperPath())
 
 	siwc := auth.NewSIWCManager(auth.DefaultChatGPTAccountsPath(filepath.Dir(store.Path())), nil)
 	chatgptAccounts, _ := siwc.List()
@@ -612,6 +616,7 @@ func cmdDoctor(args []string) error {
 			"validationOk":    valErr == nil,
 			"antigravity":     st,
 			"plugin":          plugin,
+			"nodeWrapper":     nodeWrapper,
 			"chatgptAccounts": chatgptAccounts,
 			"trustStore":      trust,
 			"launchd":         launchd,
@@ -653,6 +658,10 @@ func cmdDoctor(args []string) error {
 		fmt.Println(line)
 	}
 	fmt.Printf("[Antigravity Plugin] %s\n", plugin.Summary())
+	fmt.Printf("%s\n", nodeWrapperLine(nodeWrapper))
+	for _, issue := range nodeWrapper.Issues {
+		fmt.Printf("  ! %s\n", issue)
+	}
 	fmt.Printf("[ChatGPT OAuth]    %d account(s) saved\n", len(chatgptAccounts))
 	fmt.Printf("[Antigravity App]  %s (inSync=%v, synced=%d, pending=%d)\n", st.SettingsPath, st.InSync, len(st.SyncedKeys), len(st.PendingKeys))
 	fmt.Printf("[Antigravity Hub]  %s (inSync=%v, synced=%d, pending=%d)\n", st.Hub.SettingsPath, st.Hub.InSync, len(st.Hub.SyncedKeys), len(st.Hub.PendingKeys))
@@ -1080,6 +1089,7 @@ func cmdInstall(args []string) error {
 		}
 	}
 	refreshInstalledPlugin()
+	ensureNodeWrapper()
 	return nil
 }
 
@@ -1320,7 +1330,121 @@ func cmdInstallPlugin(args []string) error {
 		return err
 	}
 	fmt.Printf("✓ Installed Antigravity plugin (Sidecar UI, MCP, Rules, Skill) to:\n  %s\n", dstDir)
+	ensureNodeWrapper()
 	return nil
+}
+
+// cmdRepairNodeWrapper repairs the wrapper Antigravity's IDE writes to launch
+// a sidecar. The IDE's own template uses LF line endings and the literal
+// installation path, which cmd.exe cannot parse when the Windows account name
+// is non-ASCII; the sidecar then never starts. The repair rewrites the file
+// as pure ASCII with CRLF endings and a %LOCALAPPDATA%-relative executable
+// path, then marks it read-only so the IDE keeps the repaired copy.
+func cmdRepairNodeWrapper(args []string) error {
+	fs := flag.NewFlagSet("repair-node-wrapper", flag.ExitOnError)
+	jsonOut := fs.Bool("json", false, "Emit machine-readable JSON diagnostics")
+	unlock := fs.Bool("unlock", false, "Only remove the read-only protection instead of repairing the wrapper")
+	_ = fs.Parse(args)
+
+	path := antigravity.NodeWrapperPath()
+	if path == "" {
+		if *jsonOut {
+			b, _ := json.MarshalIndent(map[string]any{
+				"ok":        true,
+				"supported": false,
+				"message":   "the sidecar node wrapper only exists on Windows",
+			}, "", "  ")
+			fmt.Println(string(b))
+			return nil
+		}
+		fmt.Println("✓ The Antigravity sidecar node wrapper only exists on Windows; nothing to do.")
+		return nil
+	}
+
+	var (
+		st  antigravity.NodeWrapperStatus
+		err error
+	)
+	if *unlock {
+		st, err = antigravity.UnlockNodeWrapper(path)
+	} else {
+		st, err = antigravity.RepairNodeWrapper(path)
+	}
+	if err != nil {
+		if *jsonOut {
+			b, _ := json.MarshalIndent(map[string]any{
+				"ok":          false,
+				"path":        path,
+				"error":       err.Error(),
+				"nodeWrapper": st,
+			}, "", "  ")
+			fmt.Println(string(b))
+			return errSilent
+		}
+		return err
+	}
+
+	if *jsonOut {
+		b, _ := json.MarshalIndent(map[string]any{
+			"ok":          true,
+			"unlocked":    *unlock,
+			"nodeWrapper": st,
+		}, "", "  ")
+		fmt.Println(string(b))
+		return nil
+	}
+
+	if *unlock {
+		fmt.Printf("✓ Unlocked the Antigravity sidecar wrapper:\n  %s\n", path)
+		return nil
+	}
+	fmt.Printf("✓ Repaired the Antigravity sidecar wrapper:\n  %s\n", path)
+	fmt.Println("  ✓ ASCII content, CRLF line endings, %LOCALAPPDATA%-relative executable path")
+	fmt.Println("  ✓ Marked read-only so the IDE cannot overwrite the repair")
+	for _, issue := range st.Issues {
+		fmt.Printf("  ! %s\n", issue)
+	}
+	return nil
+}
+
+// ensureNodeWrapper repairs the IDE's sidecar wrapper after a plugin install
+// so the sidecar can start on machines where the IDE's own wrapper is
+// unparseable. A missing wrapper is left alone because the IDE creates it on
+// first start. Failures are reported but never fail the install.
+func ensureNodeWrapper() {
+	path := antigravity.NodeWrapperPath()
+	if path == "" {
+		return
+	}
+	st := antigravity.InspectNodeWrapper(path)
+	if !st.Exists || st.Compliant {
+		return
+	}
+	repaired, err := antigravity.RepairNodeWrapper(path)
+	if err != nil {
+		fmt.Printf("! Could not repair the Antigravity sidecar wrapper (%s): %v\n", path, err)
+		fmt.Println("  Run `agy-byom repair-node-wrapper` for details.")
+		return
+	}
+	fmt.Printf("✓ Repaired the Antigravity sidecar wrapper (ASCII + CRLF, %%LOCALAPPDATA%%-relative):\n  %s\n", path)
+	for _, issue := range repaired.Issues {
+		fmt.Printf("  ! %s\n", issue)
+	}
+}
+
+// nodeWrapperLine renders the one-line sidecar wrapper summary for human
+// `doctor` output.
+func nodeWrapperLine(st antigravity.NodeWrapperStatus) string {
+	if !st.Supported {
+		return "[Sidecar Wrapper]  - Not applicable (Windows only)"
+	}
+	if !st.Exists {
+		return "[Sidecar Wrapper]  - Not created yet (the IDE writes it on first start)"
+	}
+	if st.Compliant {
+		return fmt.Sprintf("[Sidecar Wrapper]  ✓ %s", st.Path)
+	}
+	return fmt.Sprintf("[Sidecar Wrapper]  ✗ %s (%d issue(s))", st.Path, len(st.Issues))
 }
 
 // installPluginFrom uses an explicit path, a source checkout's ./plugin, or the

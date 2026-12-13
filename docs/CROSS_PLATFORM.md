@@ -97,6 +97,11 @@
      - `%LOCALAPPDATA%\Antigravity\Antigravity.exe`
      - `%ProgramFiles%\Antigravity\Antigravity.exe`
    - Create a shortcut to `launch-antigravity.cmd` to start Antigravity Desktop pre-routed through `http://127.0.0.1:24180` without altering global system environment variables.
+4. **Repair the sidecar wrapper (only if the BYOM Studio panel stays empty):**
+   ```powershell
+   agy-byom.exe repair-node-wrapper
+   ```
+   - Antigravity's IDE writes `%APPDATA%\Antigravity\bin\agy-node.cmd` with LF line endings and the literal install path, which `cmd.exe` cannot parse when the Windows account name is non-ASCII. The repair rewrites it as ASCII + CRLF with a `%LOCALAPPDATA%`-relative path and marks it read-only. See [TROUBLESHOOTING_WINDOWS.md](TROUBLESHOOTING_WINDOWS.md).
 
 ---
 

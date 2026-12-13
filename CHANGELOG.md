@@ -6,6 +6,9 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Windows sidecar node wrapper self-heal** ([docs/TROUBLESHOOTING_WINDOWS.md](docs/TROUBLESHOOTING_WINDOWS.md)): Antigravity's IDE launches sidecars through `%APPDATA%\Antigravity\bin\agy-node.cmd`, which it writes with LF line endings and the literal installation path. `cmd.exe` mis-parses that combination — a non-ASCII account name plus LF endings makes it execute `set ELECTRON_RUN_AS_NODE=1` as a command — so the BYOM Studio sidecar never starts and the routing UI never appears. Added `agy-byom repair-node-wrapper` (`--json`, `--unlock`), an automatic repair on `install` / `install-plugin`, a `nodeWrapper` section in `agy-byom doctor`, and ASCII/CRLF-safe batch writing for the Windows launcher `launch-antigravity.cmd`.
+
 ## [1.5.9] - 2026-12-15
 
 ### Fixed

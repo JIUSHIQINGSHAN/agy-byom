@@ -190,7 +190,11 @@ func InstallDesktopHook(cfg config.Config) (DesktopHookStatus, error) {
 	baseURL := EndpointBase(cfg)
 
 	if runtime.GOOS == "windows" {
-		if err := os.WriteFile(envPath, []byte(windowsLaunchScript(baseURL)), 0o644); err != nil {
+		// The launcher runs under cmd.exe, which reads batch files in the
+		// system OEM code page and needs CRLF line endings. Writing it as
+		// plain text would leave it unrunnable for users whose account name
+		// is non-ASCII.
+		if err := WriteBatchFile(envPath, strings.Split(strings.TrimSuffix(windowsLaunchScript(baseURL), "\r\n"), "\r\n")); err != nil {
 			return DesktopHookStatus{}, err
 		}
 		return GetDesktopHookStatus(), nil
