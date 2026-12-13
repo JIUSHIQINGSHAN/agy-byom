@@ -151,7 +151,11 @@ if not "%%AGY_EXE%%"=="" (
   pause
 )
 `, baseURL, baseURL, baseURL, baseURL)
-		if err := os.WriteFile(envPath, []byte(cmdScript), 0o644); err != nil {
+		// The launcher runs under cmd.exe, which reads batch files in the
+		// system OEM code page and needs CRLF line endings. Writing it as
+		// plain text would leave it unrunnable for users whose account name
+		// is non-ASCII.
+		if err := WriteBatchFile(envPath, strings.Split(cmdScript, "\n")); err != nil {
 			return DesktopHookStatus{}, err
 		}
 		return GetDesktopHookStatus(), nil
